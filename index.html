@@ -51,7 +51,9 @@ h1{margin:2px 0 0;font-family:inherit;font-size:30px;font-weight:700;letter-spac
 .tile .c{margin:2px 0 0;font-size:13px;color:var(--t3);line-height:1.3}
 .neg{color:var(--red)}.pos{color:var(--green)}.warn{color:var(--orange)}
 .ic{width:22px;height:22px;flex-shrink:0;display:flex}
-.foot{margin:14px 32px 0;font-size:13px;color:var(--t3);text-align:center;line-height:1.45}
+.foot{margin:18px 16px 0;font-size:11px;color:var(--t3);text-align:center;line-height:1.4}
+.callout{background:var(--card);border-radius:12px;margin:12px 16px 0;padding:12px 16px;font-size:14px;color:var(--t2);line-height:1.4}
+.callout b{color:var(--t1);font-weight:600}
 .mask{letter-spacing:.08em;color:var(--t3)}
 .ring{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--t1)}
 #setup{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:9}
@@ -233,22 +235,33 @@ function render(){
   const caW=sum(core.filter(x=>CA.has(x.t)),x=>x.m)/coreT*100;
   const usd=sum(rows.filter(x=>!CA.has(x.t)),x=>x.m), usdW=usd/stocks*100;
   const gold=net.gold||0, goldW=N?gold/N*100:0;
-  const ck=(ic,t,s,v,vc)=>`<div class="row">${ICON[ic]}<div class="l"><p class="tt">${t}</p><p class="st">${s}</p></div><span class="v num ${vc||""}">${v}</span></div>`;
+  const iss=[];
+  const ck=(ic,t,s,v,vc,act)=>{if(act)iss.push(act);return ck0(ic,t,s,v,vc)};
+  const ck0=(ic,t,s,v,vc)=>`<div class="row">${ICON[ic]}<div class="l"><p class="tt">${t}</p><p class="st">${s}</p></div><span class="v num ${vc||""}">${v}</span></div>`;
   H+=`<p class="sec">Checks</p><div class="card">`;
   if(N) H+=room>=0?ck("ok",`Stocks vs ${RULE.base} − age`,`Target ${(tgt*100).toFixed(0)}% at age ${age} · room for ${money(room)} more in stocks. Target drops to ${(tgt*100-1).toFixed(0)}% on ${MON[nb.getMonth()]} ${nb.getDate()}.`,(share*100).toFixed(1)+"%")
-                  :ck("warn",`Stocks vs ${RULE.base} − age`,`Target ${(tgt*100).toFixed(0)}% at age ${age} · over by ${money(-room)}. New money goes to cash or GIC, not stocks.`,(share*100).toFixed(1)+"%","warn");
-  H+=ai>RULE.aiTarget+1?ck("warn","AI four together",`NVDA, MSFT, GOOGL, AMZN · ${(ai-RULE.aiTarget).toFixed(1)} pts over your ${RULE.aiTarget}% target. Send new money to the other ten first.`,ai.toFixed(1)+"%","warn")
+                  :ck("warn",`Stocks vs ${RULE.base} − age`,`Target ${(tgt*100).toFixed(0)}% at age ${age} · over by ${money(-room)}. New money goes to cash or GIC, not stocks.`,(share*100).toFixed(1)+"%","warn","stocks are above your "+RULE.base+" − age target, so put new money into cash or GIC");
+  H+=ai>RULE.aiTarget+1?ck("warn","AI four together",`NVDA, MSFT, GOOGL, AMZN · ${(ai-RULE.aiTarget).toFixed(1)} pts over your ${RULE.aiTarget}% target. Send new money to the other ten first.`,ai.toFixed(1)+"%","warn","the AI four are over target, so send new money to the other ten first")
                        :ck("ok","AI four together",`NVDA, MSFT, GOOGL, AMZN · target ${RULE.aiTarget}% of the core`,ai.toFixed(1)+"%");
-  H+=topW>RULE.single?ck("bad","Biggest stock",`${top.t} is over the ${RULE.single}% limit. Add to the others to dilute it.`,topW.toFixed(1)+"%","neg")
+  H+=topW>RULE.single?ck("bad","Biggest stock",`${top.t} is over the ${RULE.single}% limit. Add to the others to dilute it.`,topW.toFixed(1)+"%","neg",top.t+" is over the "+RULE.single+"% limit, so add to the others to dilute it")
                      :ck(topW>RULE.single-1?"warn":"ok","Biggest stock",`${top.t} · limit ${RULE.single}% of the core`,topW.toFixed(1)+"%",topW>RULE.single-1?"warn":"");
-  if(side.length) H+=side[0].w>RULE.side?ck("warn","Side positions",`${side[0].t} is over the ${RULE.side}% limit for side stocks.`,side[0].w.toFixed(1)+"%","warn")
+  if(side.length) H+=side[0].w>RULE.side?ck("warn","Side positions",`${side[0].t} is over the ${RULE.side}% limit for side stocks.`,side[0].w.toFixed(1)+"%","warn",side[0].t+" is over the side-stock limit, so stop adding to it")
                                      :ck("ok","Side positions",`${side.map(x=>x.t).join(", ")} · largest is ${side[0].t}, limit ${RULE.side}% each`,side[0].w.toFixed(1)+"%");
-  H+=Math.abs(caW-RULE.canada)>5?ck("warn","Canada share",`Of the core · aim about ${RULE.canada}%`,caW.toFixed(1)+"%","warn"):ck("ok","Canada share",`Of the core · aim about ${RULE.canada}%`,caW.toFixed(1)+"%");
+  H+=Math.abs(caW-RULE.canada)>5?ck("warn","Canada share",`Of the core · aim about ${RULE.canada}%`,caW.toFixed(1)+"%","warn","Canada is "+(caW>RULE.canada?"above":"below")+" its ~"+RULE.canada+"% share, so steer new money "+(caW>RULE.canada?"to U.S.":"to Canadian")+" holdings"):ck("ok","Canada share",`Of the core · aim about ${RULE.canada}%`,caW.toFixed(1)+"%");
   H+=ck("info","US dollar share",`Of your stocks · if USD/CAD falls 5%, about <span class="neg">${money(-usd*0.05)}</span>`,usdW.toFixed(1)+"%");
   if(N) H+=ck("info","Gold & silver",`Of net assets · you plan to sell some each year for living costs`,goldW.toFixed(1)+"%");
   H+=`</div>`;
+  {
+    let st2=null,z2=null; if(S){st2=stageOf(S.dd[S.n-1]);z2=zoneOf(S.gap[S.n-1]);}
+    const nOk=5-iss.length, mood=z2===null?"":` and the market mood for your portfolio is <b>${ZONES[z2].name}</b>`;
+    let state,todo;
+    if(st2!==null&&st2>=1){state=`You are <b>${pct(S.dd[S.n-1])}</b> from your peak (${STAGES[st2].name})`;todo=STAGES[st2].txt.replace("the reserve",J.reserve?"the "+money(J.reserve)+" reserve":"the reserve").replace(/\.$/,"").toLowerCase();}
+    else if(iss.length){state=`${iss.length===1?"One check needs":iss.length+" checks need"} attention${mood}`;todo=iss.join("; and ");}
+    else {state=`All checks are within your rules${mood}`;todo=z2===4?"rebalance what has grown well over target":z2===3?"put new money only into underweight holdings":z2!==null&&z2<=1?"stay calm, do not sell, and keep the plan":"keep your usual quarterly buy";}
+    H+=`<div class="callout"><b>Today:</b> ${state} — ${todo}.</div>`;
+  }
 
-  H+=`<p class="foot">From 2027 PORTFOLIO and 2027 NET ASSETS · ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""}<br>Gauge and peak use today's shares on past daily prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}.</p>`;
+  H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
   $("app").innerHTML=H;
 }
 
