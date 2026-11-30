@@ -31,6 +31,10 @@ h1{margin:2px 0 0;font-family:inherit;font-size:30px;font-weight:700;letter-spac
 .ib:active{background:#E5E5EA}
 .ib svg{width:24px;height:24px}
 .card{background:var(--card);border-radius:12px;margin:0 16px;overflow:hidden}
+.tog{appearance:none;border:0;background:none;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0;text-align:left}
+.chev{width:8px;height:13px;stroke:#8E8E93;fill:none;stroke-width:2;transition:transform .2s}
+.tog[aria-expanded="true"] .chev{transform:rotate(90deg)}
+[hidden]{display:none!important}
 .sec{margin:24px 16px 7px 32px;font-size:13px;color:#6D6D72;letter-spacing:.02em;text-transform:uppercase}
 .row{display:flex;align-items:center;gap:12px;padding:11px 16px 11px 0;margin-left:16px;border-bottom:.5px solid var(--sep)}
 .row:last-child{border-bottom:0}
@@ -119,7 +123,7 @@ const STAGES=[
 /* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let HIDE=LS.get("rb.hide")==="1", J=null;
+let HIDE=LS.get("rb.hide")==="1", ZOPEN=LS.get("rb.zones")==="1", J=null;
 const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const MASK='<span class="mask">••••</span>';
 function money(v,signed){
@@ -219,7 +223,7 @@ function render(){
       <div class="row"><div class="l"><p class="tt">Hottest in the past year</p><p class="st">${md(S.pts[hi][0])} · ${ZONES[zoneOf(S.gap[hi])].name}</p></div><span class="v num ${cls(S.gap[hi])}">${pct(S.gap[hi])}</span></div>
       <div class="row"><div class="l"><p class="tt">Coldest in the past year</p><p class="st">${md(S.pts[lo][0])} · ${ZONES[zoneOf(S.gap[lo])].name}</p></div><span class="v num ${cls(S.gap[lo])}">${pct(S.gap[lo])}</span></div>
       <div class="row"><div class="l"><p class="tt">1-year peak</p><p class="st">${md(S.pts[S.pk[i]][0])} · the crash manual counts drops from here</p></div><span class="v num">${money(S.v[S.pk[i]])}</span></div></div>`;
-    H+=`<p class="sec">What each zone means</p><div class="card">${ZONES.slice().reverse().map((zz,k)=>{const idx=4-k;const r=["−20% or lower","−20 to −7%","−7 to +7%","+7 to +20%","+20% or more"][idx];
+    H+=`<button class="sec tog" id="ztog" aria-expanded="${ZOPEN}" aria-controls="zcard">What each zone means<svg class="chev" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg></button><div class="card" id="zcard"${ZOPEN?"":" hidden"}>${ZONES.slice().reverse().map((zz,k)=>{const idx=4-k;const r=["−20% or lower","−20 to −7%","−7 to +7%","+7 to +20%","+20% or more"][idx];
       return `<div class="row" style="align-items:flex-start"><span class="dot ${idx===z?"ring":""}" style="background:${zz.c};margin-top:6px"></span><div class="l"><div style="display:flex;justify-content:space-between;gap:8px"><span class="tt">${zz.name}</span><span class="st num" style="margin:2px 0 0">${r}</span></div><p class="st">${zz.txt}</p></div></div>`}).join("")}</div>`;
     H+=`<p class="sec">Crash manual · from your peak</p><div class="card">${STAGES.map((s2,k)=>{const r=k===0?"0 to −10%":k===3?"below −30%":"−"+(k*10)+" to −"+(k*10+10)+"%";const t=k===3&&J.reserve?s2.txt.replace("the reserve","the "+money(J.reserve)+" reserve"):s2.txt;
       return `<div class="row" style="align-items:flex-start"><span class="dot ${k===st?"ring":""}" style="background:${["#FFD9D6","#FFA39B","#FF6A5F","#E0241A"][k]};margin-top:6px"></span><div class="l"><div style="display:flex;justify-content:space-between;gap:8px"><span class="tt">${s2.name}</span><span class="st num" style="margin:2px 0 0">${r}</span></div><p class="st">${t}</p></div></div>`}).join("")}</div>`;
@@ -263,6 +267,7 @@ function render(){
 
   H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
   $("app").innerHTML=H;
+  const zt=$("ztog"); if(zt) zt.onclick=()=>{ZOPEN=!ZOPEN;LS.set("rb.zones",ZOPEN?"1":"0");zt.setAttribute("aria-expanded",String(ZOPEN));$("zcard").hidden=!ZOPEN;};
 }
 
 /* ---------- data ---------- */
