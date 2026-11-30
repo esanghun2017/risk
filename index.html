@@ -219,6 +219,7 @@ function render(){
     const hrow=(t,k)=>{const j=back(k);if(j<0||S.gap[j]==null)return"";const gz=zoneOf(S.gap[j]);const diff=g-S.gap[j];
       return `<div class="row"><div class="l"><p class="tt">${t}</p><p class="st">${md(S.pts[j][0])} · ${ZONES[gz].name}${k?" · "+(diff>0.05?"warmer now":diff<-0.05?"cooler now":"about the same"):""}</p></div><span class="v num ${cls(S.gap[j])}">${pct(S.gap[j])}</span></div>`};
     let hi=null,lo=null;for(let j=Math.max(199,S.n-252);j<S.n;j++){if(hi===null||S.gap[j]>S.gap[hi])hi=j;if(lo===null||S.gap[j]<S.gap[lo])lo=j}
+    H+="%%TODAY%%";
     H+=`<p class="sec">History</p><div class="card">${hrow("Previous close",1)}${hrow("1 week ago",5)}${hrow("1 month ago",21)}
       <div class="row"><div class="l"><p class="tt">Hottest in the past year</p><p class="st">${md(S.pts[hi][0])} · ${ZONES[zoneOf(S.gap[hi])].name}</p></div><span class="v num ${cls(S.gap[hi])}">${pct(S.gap[hi])}</span></div>
       <div class="row"><div class="l"><p class="tt">Coldest in the past year</p><p class="st">${md(S.pts[lo][0])} · ${ZONES[zoneOf(S.gap[lo])].name}</p></div><span class="v num ${cls(S.gap[lo])}">${pct(S.gap[lo])}</span></div>
@@ -262,7 +263,8 @@ function render(){
     if(st2!==null&&st2>=1){state=`You are <b>${pct(S.dd[S.n-1])}</b> from your peak (${STAGES[st2].name})`;todo=STAGES[st2].txt.replace("the reserve",J.reserve?"the "+money(J.reserve)+" reserve":"the reserve").replace(/\.$/,"").toLowerCase();}
     else if(iss.length){state=`${iss.length===1?"One check needs":iss.length+" checks need"} attention${mood}`;todo=iss.join("; and ");}
     else {state=`All checks are within your rules${mood}`;todo=z2===4?"rebalance what has grown well over target":z2===3?"put new money only into underweight holdings":z2!==null&&z2<=1?"stay calm, do not sell, and keep the plan":"keep your usual quarterly buy";}
-    H+=`<div class="callout"><b>Today:</b> ${state} — ${todo}.</div>`;
+    const TODAY=`<div class="callout"><b>Today:</b> ${state} — ${todo}.</div>`;
+    H=H.includes("%%TODAY%%")?H.replace("%%TODAY%%",TODAY):H.replace('<p class="sec">Checks</p>',TODAY+'<p class="sec">Checks</p>');
   }
 
   H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
