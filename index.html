@@ -215,7 +215,7 @@ function render(){
       <p class="desc">${txt}</p>
       <div class="tiles">
         <div class="tile"><p class="a">From your peak</p><p class="b num ${cls(d)}">${pct(d)}</p><p class="c">${STAGES[st].name}${isFinite(nxt)?" · "+Math.abs(nxt-d).toFixed(1)+"% more to "+STAGES[st+1].name:""}</p></div>
-        <div class="tile"><p class="a">Gold &amp; Silver</p><p class="b num">${N?goldW.toFixed(1)+"%":"–"}</p><p class="c">Of net assets · physical + miners</p></div>
+        <div class="tile"><p class="a">Gold &amp; Silver</p><p class="b num">${N?goldW.toFixed(1)+"%":"–"}</p><p class="c">Of net assets · physical + materials</p></div>
       </div></section>`;
     const back=(k)=>S.n-1-k;
     const hrow=(t,k)=>{const j=back(k);if(j<0||S.gap[j]==null)return"";const gz=zoneOf(S.gap[j]);const diff=g-S.gap[j];
@@ -254,8 +254,8 @@ function render(){
   if(side.length) H+=side[0].w>RULE.side?ck("warn","Side positions",`${side[0].t} is over the ${RULE.side}% limit for side stocks.`,side[0].w.toFixed(1)+"%","warn",side[0].t+" is over the side-stock limit, so stop adding to it")
                                      :ck("ok","Side positions",`${side.map(x=>x.t).join(", ")} · largest is ${side[0].t}, limit ${RULE.side}% each`,side[0].w.toFixed(1)+"%");
   H+=Math.abs(caW-RULE.canada)>5?ck("warn","Canada share",`Of all holdings · aim about ${RULE.canada}%`,caW.toFixed(1)+"%","warn","Canada is "+(caW>RULE.canada?"above":"below")+" its ~"+RULE.canada+"% share, so steer new money "+(caW>RULE.canada?"to U.S.":"to Canadian")+" holdings"):ck("ok","Canada share",`Of all holdings · aim about ${RULE.canada}%`,caW.toFixed(1)+"%");
-  H+=gm>RULE.gold+1?ck("warn","Gold miners",`WPM + AEM · plan ${RULE.gold}%. You already hold physical gold, so stop adding here.`,gm.toFixed(1)+"%","warn","gold miners are above plan, so stop adding to WPM and AEM")
-                     :ck("ok","Gold miners",`WPM + AEM · plan about ${RULE.gold}% (you also hold physical gold)`,gm.toFixed(1)+"%");
+  H+=gm>RULE.gold+1?ck("warn","Gold materials",`WPM + AEM · plan ${RULE.gold}%. You already hold physical gold, so stop adding here.`,gm.toFixed(1)+"%","warn","gold materials are above plan, so stop adding to WPM and AEM")
+                     :ck("ok","Gold materials",`WPM + AEM · plan about ${RULE.gold}% (you also hold physical gold)`,gm.toFixed(1)+"%");
   H+=ck("info","US dollar share",`Of your stocks · if USD/CAD falls 5%, about <span class="neg">${money(-usd*0.05)}</span>`,usdW.toFixed(1)+"%");
   if(N) H+=ck("info","Gold & silver",`Of net assets · physical ${money(phys)} + WPM, AEM ${money(gmv)} · you plan to sell some each year for living costs`,goldW.toFixed(1)+"%");
   H+=`</div>`;
@@ -270,7 +270,7 @@ function render(){
     H=H.includes("%%TODAY%%")?H.replace("%%TODAY%%",TODAY):H.replace('<p class="sec">Checks</p>',TODAY+'<p class="sec">Checks</p>');
   }
 
-  H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Risk &amp; Balance v1.1 · Dec 2, 2026<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
+  H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Risk &amp; Balance v1.2 · Dec 2, 2026<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
   $("app").innerHTML=H;
   const zt=$("ztog"); if(zt) zt.onclick=()=>{ZOPEN=!ZOPEN;LS.set("rb.zones",ZOPEN?"1":"0");zt.setAttribute("aria-expanded",String(ZOPEN));$("zcard").hidden=!ZOPEN;};
 }
