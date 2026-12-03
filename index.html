@@ -109,7 +109,7 @@ const CRYPTO=new Set(["FBTC"]);
 const SIDE=["WPM","AEM","TRI","FBTC","TSLA","ATRL"];  /* Dec 1, 2026 plan: all 20 tickers are one portfolio; these six are capped at 3% each */
 const GOLDMINERS=["WPM","AEM"];
 const CA=new Set(["AEM","ATRL","CNQ","CNR","ENB","FBTC","RY","TRI","WPM","TD","BMO","BNS","CM","SU","CP","SHOP","BN","MFC","T","BCE","ATD","L","WCN","CSU","TOU","FNV","PHYS","CCO","NA","POW","SLF","IFC","FTS","EMA","H","AQN","GIB.A","DOL","MRU","CTC.A","QSR","NTR","TRP","PPL","IMO","CVE","XEQT","VFV","XIU","ZSP"]);
-const RULE={base:120,aiTarget:31,single:13,side:3,canada:30,gold:5,retireAge:62};
+const RULE={aiTarget:31,single:13,side:3,canada:30,gold:5,retireAge:62};
 const ZONES=[
  {lo:-Infinity,hi:-20,name:"Extreme fear",c:"var(--z0)",txt:"Far below normal. Do not sell. Follow your crash manual — it is measured from your peak."},
  {lo:-20,hi:-7,name:"Fear",c:"var(--z1)",txt:"Below its usual range. Stay calm and keep the plan."},
@@ -194,12 +194,12 @@ function series(J,T){
 function render(){
   if(!J){return}
   const rows=J.rows, T=sum(rows,x=>x.m);
-  const fb=sum(rows.filter(x=>CRYPTO.has(x.t)),x=>x.m), stocks=T-fb;
+  const fb=sum(rows.filter(x=>CRYPTO.has(x.t)),x=>x.m), gmv=sum(rows.filter(x=>METALS.has(x.t)),x=>x.m), stocks=T-fb-gmv;
   const core=rows.filter(x=>CORE.includes(x.t)), coreT=sum(core,x=>x.m);
   const net=J.net||{}, N=net.net>0?net.net:0;
-  const now=new Date(), age=ageOn(J.born,now), tgt=(RULE.base-age)/100;
-  const share=N?stocks/N:0, room=N?tgt*N-stocks:0;
-  const b=new Date(J.born+"T12:00:00"); let nb=new Date(now.getFullYear(),b.getMonth(),b.getDate()); if(nb<=now) nb=new Date(now.getFullYear()+1,b.getMonth(),b.getDate());
+  const now=new Date();
+  /* Gold & Silver = physical metal (2027 NET ASSETS) + WPM, AEM (+FNV) — Dec 2, 2026 */
+  const phys=net.gold||0, goldAll=phys+gmv, goldW=N?goldAll/N*100:0;
   const S=series(J,T);
   $("kicker").textContent="PORTFOLIO SAFETY CHECK · "+now.toLocaleDateString("en-US",{month:"short",day:"numeric"}).toUpperCase();
   let H="";
@@ -207,7 +207,7 @@ function render(){
   /* hero */
   if(S){
     const i=S.n-1,g=S.gap[i],z=zoneOf(g),d=S.dd[i],st=stageOf(d),nxt=STAGES[st].lo;
-    let txt=ZONES[z].txt; if(st>=1) txt+=" Crash manual: "+STAGES[st].name+" — "+STAGES[st].txt.replace("the reserve",J.reserve?"the "+money(J.reserve)+" reserve":"the reserve"); if(N&&room<0&&z>=2) txt+=" Stocks are over your "+RULE.base+" − age target, so new money goes to cash or GIC.";
+    let txt=ZONES[z].txt; if(st>=1) txt+=" Crash manual: "+STAGES[st].name+" — "+STAGES[st].txt.replace("the reserve",J.reserve?"the "+money(J.reserve)+" reserve":"the reserve");
     H+=`<section class="card hero">
       <p class="k">VS YOUR 200-DAY AVERAGE</p>${gaugeSVG(g)}
       <p class="big num ${cls(g)}">${pct(g)}</p>
@@ -215,7 +215,7 @@ function render(){
       <p class="desc">${txt}</p>
       <div class="tiles">
         <div class="tile"><p class="a">From your peak</p><p class="b num ${cls(d)}">${pct(d)}</p><p class="c">${STAGES[st].name}${isFinite(nxt)?" · "+Math.abs(nxt-d).toFixed(1)+"% more to "+STAGES[st+1].name:""}</p></div>
-        <div class="tile"><p class="a">Stocks vs ${RULE.base} − age</p><p class="b num ${room<0?"warn":""}">${(share*100).toFixed(1)}%</p><p class="c">Target ${(tgt*100).toFixed(0)}% at age ${age}</p></div>
+        <div class="tile"><p class="a">Gold &amp; Silver</p><p class="b num">${N?goldW.toFixed(1)+"%":"–"}</p><p class="c">Of net assets · physical + miners</p></div>
       </div></section>`;
     const back=(k)=>S.n-1-k;
     const hrow=(t,k)=>{const j=back(k);if(j<0||S.gap[j]==null)return"";const gz=zoneOf(S.gap[j]);const diff=g-S.gap[j];
@@ -243,13 +243,10 @@ function render(){
   const caW=sum(rows.filter(x=>CA.has(x.t)&&!CRYPTO.has(x.t)),x=>x.m)/T*100;
   const gm=sum(rows.filter(x=>GOLDMINERS.includes(x.t)),x=>x.m)/T*100;
   const usd=sum(rows.filter(x=>!CA.has(x.t)),x=>x.m), usdW=usd/stocks*100;
-  const gold=net.gold||0, goldW=N?gold/N*100:0;
   const iss=[];
   const ck=(ic,t,s,v,vc,act)=>{if(act)iss.push(act);return ck0(ic,t,s,v,vc)};
   const ck0=(ic,t,s,v,vc)=>`<div class="row">${ICON[ic]}<div class="l"><p class="tt">${t}</p><p class="st">${s}</p></div><span class="v num ${vc||""}">${v}</span></div>`;
   H+=`<p class="sec">Checks</p><div class="card">`;
-  if(N) H+=room>=0?ck("ok",`Stocks vs ${RULE.base} − age`,`Target ${(tgt*100).toFixed(0)}% at age ${age} · room for ${money(room)} more in stocks. Target drops to ${(tgt*100-1).toFixed(0)}% on ${MON[nb.getMonth()]} ${nb.getDate()}.`,(share*100).toFixed(1)+"%")
-                  :ck("warn",`Stocks vs ${RULE.base} − age`,`Target ${(tgt*100).toFixed(0)}% at age ${age} · over by ${money(-room)}. New money goes to cash or GIC, not stocks.`,(share*100).toFixed(1)+"%","warn","stocks are above your "+RULE.base+" − age target, so put new money into cash or GIC");
   H+=ai>RULE.aiTarget+1?ck("warn","AI four together",`NVDA, MSFT, GOOGL, AMZN · ${(ai-RULE.aiTarget).toFixed(1)} pts over your ${RULE.aiTarget}% target. Send new money to the other sixteen first.`,ai.toFixed(1)+"%","warn","the AI four are over target, so send new money to the other sixteen first")
                        :ck("ok","AI four together",`NVDA, MSFT, GOOGL, AMZN · target ${RULE.aiTarget}% of all holdings`,ai.toFixed(1)+"%");
   H+=topW>RULE.single?ck("bad","Biggest stock",`${top.t} is over the ${RULE.single}% limit. Add to the others to dilute it.`,topW.toFixed(1)+"%","neg",top.t+" is over the "+RULE.single+"% limit, so add to the others to dilute it")
@@ -260,7 +257,7 @@ function render(){
   H+=gm>RULE.gold+1?ck("warn","Gold miners",`WPM + AEM · plan ${RULE.gold}%. You already hold physical gold, so stop adding here.`,gm.toFixed(1)+"%","warn","gold miners are above plan, so stop adding to WPM and AEM")
                      :ck("ok","Gold miners",`WPM + AEM · plan about ${RULE.gold}% (you also hold physical gold)`,gm.toFixed(1)+"%");
   H+=ck("info","US dollar share",`Of your stocks · if USD/CAD falls 5%, about <span class="neg">${money(-usd*0.05)}</span>`,usdW.toFixed(1)+"%");
-  if(N) H+=ck("info","Gold & silver",`Of net assets · you plan to sell some each year for living costs`,goldW.toFixed(1)+"%");
+  if(N) H+=ck("info","Gold & silver",`Of net assets · physical ${money(phys)} + WPM, AEM ${money(gmv)} · you plan to sell some each year for living costs`,goldW.toFixed(1)+"%");
   H+=`</div>`;
   {
     let st2=null,z2=null; if(S){st2=stageOf(S.dd[S.n-1]);z2=zoneOf(S.gap[S.n-1]);}
