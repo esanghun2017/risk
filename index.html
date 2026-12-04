@@ -88,7 +88,8 @@ h1{margin:2px 0 0;font-family:inherit;font-size:30px;font-weight:700;letter-spac
 /* embedded in EP Simulator: follows the phone's light/dark setting, transparent page, sheet at the top */
 html.emb,html.emb body{background:transparent}
 html.emb body{padding:0 0 12px}
-html.emb header{padding-top:16px}
+html.emb header{padding-top:22px}
+html.emb #ref{display:none}
 html.emb #setup{position:absolute;top:0;left:0;right:0;bottom:auto;min-height:100%;background:rgba(0,0,0,.25);align-items:flex-start}
 html.emb .sheet{background:var(--tile);border-radius:14px;margin:8px;padding-bottom:20px}
 </style>
@@ -289,7 +290,7 @@ function render(){
     H=H.includes("%%TODAY%%")?H.replace("%%TODAY%%",TODAY):H.replace('<p class="sec">Checks</p>',TODAY+'<p class="sec">Checks</p>');
   }
 
-  H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Risk &amp; Balance v1.8 · Dec 3, 2026<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
+  H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Risk &amp; Balance v1.9 · Dec 4, 2026<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
   $("app").innerHTML=H;
   const zt=$("ztog"); if(zt) zt.onclick=()=>{ZOPEN=!ZOPEN;LS.set("rb.zones",ZOPEN?"1":"0");zt.setAttribute("aria-expanded",String(ZOPEN));$("zcard").hidden=!ZOPEN;};
 }
@@ -326,6 +327,12 @@ $("save").onclick=async()=>{
   finally{$("save").textContent="Connect"}
 };
 $("ref").onclick=()=>refresh(true);
+/* inside EP Simulator: pulling down refreshes, like the other tabs */
+if(EMB){let y0=null,d=0;
+  document.addEventListener("touchstart",e=>{let top=0;try{top=window.top.scrollY}catch(x){}y0=(top<=0&&e.touches.length===1&&!$("setup").classList.contains("on"))?e.touches[0].clientY:null;d=0},{passive:true});
+  document.addEventListener("touchmove",e=>{if(y0!==null)d=e.touches[0].clientY-y0},{passive:true});
+  document.addEventListener("touchend",()=>{if(y0!==null&&d>90){refresh(true);try{const p=window.top.document.getElementById("ptr");if(p){p.classList.add("go","spin");p.style.opacity=1;p.style.transform="translateY(calc(env(safe-area-inset-top) + 14px))";setTimeout(()=>{p.classList.remove("spin");p.style.opacity=0;p.style.transform="translateY(-44px)"},1400)}}catch(x){}}y0=null},{passive:true});
+}
 const EYE_ON='<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
 const EYE_OFF='<path d="M2 12s3.6-7 10-7c2 0 3.7.7 5.1 1.6M22 12s-3.6 7-10 7c-2 0-3.7-.7-5.1-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/>';
 function setEye(){$("eyeic").innerHTML=HIDE?EYE_ON:EYE_OFF;$("eye").setAttribute("aria-label",HIDE?"Show amounts":"Hide amounts")}
