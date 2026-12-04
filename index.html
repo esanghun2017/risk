@@ -291,7 +291,7 @@ function render(){
     H=H.includes("%%TODAY%%")?H.replace("%%TODAY%%",TODAY):H.replace('<p class="sec">Checks</p>',TODAY+'<p class="sec">Checks</p>');
   }
 
-  H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Risk &amp; Balance v1.10 · Dec 4, 2026<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
+  H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Risk &amp; Balance v1.11 · Dec 4, 2026<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
   $("app").innerHTML=H;
   const zt=$("ztog"); if(zt) zt.onclick=()=>{ZOPEN=!ZOPEN;LS.set("rb.zones",ZOPEN?"1":"0");zt.setAttribute("aria-expanded",String(ZOPEN));$("zcard").hidden=!ZOPEN;};
 }
@@ -307,7 +307,7 @@ async function fetchData(url,key,fresh){
 function safeRender(){try{render()}catch(e){console.error(e);$("app").innerHTML=`<p class="msg">Something went wrong showing the data: ${String(e.message||e)}</p>`}}
 async function refresh(fresh){
   const url=LS.get("rb.url"),key=LS.get("rb.key");
-  if(!url||!key){openSetup();$("app").innerHTML='<p class="msg">Connect your sheets to start.</p>';return}
+  if(!url||!key){if(EMB){$("app").innerHTML='<p class="msg">Tap the gear to connect this tab to your sheets.<br>Fill in <b>Risk &amp; Balance</b> under Sheet link.</p>';return}openSetup();$("app").innerHTML='<p class="msg">Connect your sheets to start.</p>';return}
   const c=LS.get("rb.cache"); if(c&&!J){try{J=JSON.parse(c);safeRender()}catch(e){}}
   $("ref").querySelector("svg").classList.add("spin");
   try{J=await fetchData(url,key,fresh);LS.set("rb.cache",JSON.stringify(J));safeRender()}
@@ -315,7 +315,7 @@ async function refresh(fresh){
   finally{$("ref").querySelector("svg").classList.remove("spin")}
 }
 function openSetup(){$("in-url").value=LS.get("rb.url")||"";$("in-key").value=LS.get("rb.key")||"";$("err").textContent="";$("setup").classList.add("on");if(EMB){try{window.top.scrollTo(0,0)}catch(e){}}}
-$("gear").onclick=openSetup;
+$("gear").onclick=()=>{if(EMB){try{window.top.openSheetSet("rb");return}catch(e){}}openSetup()};
 $("cancel").onclick=()=>$("setup").classList.remove("on");
 $("in-url").oninput=$("in-key").oninput=()=>$("err").textContent="";
 $("save").onclick=async()=>{
