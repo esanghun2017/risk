@@ -51,6 +51,10 @@ h1{margin:2px 0 0;font-family:inherit;font-size:30px;font-weight:700;letter-spac
 .row .v{font-size:16px;font-weight:600;white-space:nowrap}
 .hero{padding:16px 0 18px;display:flex;flex-direction:column;align-items:center;margin-top:10px}
 .hero .k{margin:0;font-size:13px;font-weight:600;color:var(--t3);letter-spacing:.02em}
+.tgs{display:block;width:100%;max-width:360px;margin:6px auto 0}
+.pill{display:inline-block;margin-top:2px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;line-height:18px}
+.lg{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin:12px 16px 0;font-size:12px;color:var(--t3)}
+.lg i{font-style:normal}.lg .on{color:var(--t1);font-weight:600}
 .big{margin:2px 0 0;font-family:inherit;font-size:34px;font-weight:700;letter-spacing:.2px;line-height:1.15}
 .status{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:16px}
 .dot{width:10px;height:10px;border-radius:5px;flex-shrink:0}
@@ -153,35 +157,32 @@ const ICON={
  bad:'<svg class="ic" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#FF3B30"/><path d="M14 8v8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="14" cy="20" r="1.5" fill="#fff"/></svg>',
  info:'<svg class="ic" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#007AFF"/><circle cx="14" cy="8.6" r="1.5" fill="#fff"/><path d="M14 12.5v7.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>'};
 
-/* ---------- gauge ---------- */
+/* ---------- gauge (Brief "시장 온도계" style: 240° arc, zone bands, thin needle, value inside) ---------- */
+const ZRANGE=["−20% or lower","−20 to −7%","−7 to +7%","+7 to +20%","+20% or more"];
+function zcols(){const dk=matchMedia("(prefers-color-scheme: dark)").matches;return ["#D9261C","#FF8F86",dk?"#8E8E93":"#B4B2A9","#7ED69A","#1E9E47"]}
+function ztext(){const dk=matchMedia("(prefers-color-scheme: dark)").matches;return dk?["#FF6961","#FF8F86","#AEAEB2","#7ED69A","#30D158"]:["#C4170F","#D4453B","#6D6D72","#1E8E40","#137A36"]}
 function gaugeSVG(g){
-  const cx=180,cy=168,R=112,W=24,LO=-30,HI=30;
-  const fv=v=>(Math.max(LO,Math.min(HI,v))-LO)/(HI-LO);
-  const pt=(f,r)=>{const t=Math.PI*(1-f);return [cx+r*Math.cos(t),cy-r*Math.sin(t)]};
-  const bounds=[-30,-20,-7,7,20,30], cur=zoneOf(g);
-  const dk=matchMedia("(prefers-color-scheme: dark)").matches,cols=["#D9261C","#FF8F86",dk?"#8E8E93":"#D1D1D6","#7ED69A","#1E9E47"], lab=[["Extreme","fear"],["Fear"],["Neutral"],["Greed"],["Extreme","greed"]];
-  const x0=cx-R,x1=cx+R, off=v=>((pt(fv(v),R)[0]-x0)/(x1-x0)*100).toFixed(1);
-  const stops=[[-30,cols[0]],[-22,cols[0]],[-13,cols[1]],[0,cols[2]],[13,cols[3]],[22,cols[4]],[30,cols[4]]].map(([v,c])=>`<stop offset="${off(v)}%" stop-color="${c}"/>`).join("");
-  const [ax,ay]=pt(0,R),[bx2,by2]=pt(1,R);
-  let s=`<defs><linearGradient id="gg" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x1}" y2="0">${stops}</linearGradient></defs>`;
-  s+=`<path d="M${ax.toFixed(1)} ${ay.toFixed(1)} A${R} ${R} 0 0 1 ${bx2.toFixed(1)} ${by2.toFixed(1)}" fill="none" stroke="url(#gg)" stroke-width="${W}" stroke-linecap="round"/>`;
-  for(let i=0;i<5;i++){
-    const m=(fv(bounds[i])+fv(bounds[i+1]))/2,[x,y]=pt(m,R+W/2+18),anc=m<.3?"end":m>.7?"start":"middle";
-    const fw=i===cur?"700":"600",fc=i===cur?"var(--t1)":"var(--secl)";
-    s+=lab[i].length>1?`<text x="${x.toFixed(1)}" y="${(y-2).toFixed(1)}" font-size="11" font-weight="${fw}" style="fill:${fc}" text-anchor="${anc}">${lab[i][0]}<tspan x="${x.toFixed(1)}" dy="13">${lab[i][1]}</tspan></text>`
-                      :`<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" font-size="11" font-weight="${fw}" style="fill:${fc}" text-anchor="${anc}">${lab[i][0]}</text>`;
-  }
-  for(let v=-30;v<=30;v+=2){
-    const major=[-30,-20,0,20,30].includes(v),f=fv(v);
-    const [x1,y1]=pt(f,R-W/2-6),[x2,y2]=pt(f,R-W/2-(major?13:9));
-    s+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="stroke:${major?"var(--t3)":"var(--tick)"}" stroke-width="${major?1.5:1}" stroke-linecap="round"/>`;
-  }
-  [["−30",-30],["−20",-20],["0",0],["+20",20],["+30",30]].forEach(([t,v])=>{let [x,y]=pt(fv(v),R-W/2-26);if(v===-30)x+=6;if(v===30)x-=6;s+=`<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" font-size="11" style="fill:var(--t3)" text-anchor="middle">${t}</text>`});
-  const f=fv(g),th=Math.PI*(1-f),px=Math.cos(th+Math.PI/2),py=-Math.sin(th+Math.PI/2);
-  const [tx,ty]=pt(f,R+8),bx=cx-14*Math.cos(th),by=cy+14*Math.sin(th);
-  const P=[[tx+px,ty+py],[tx-px,ty-py],[bx-4.5*px,by-4.5*py],[bx+4.5*px,by+4.5*py]].map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
-  s+=`<polygon points="${P}" style="fill:var(--t1);stroke:var(--t1)" stroke-width="1" stroke-linejoin="round"/><circle cx="${cx}" cy="${cy}" r="10" style="fill:var(--t1)"/><circle cx="${cx}" cy="${cy}" r="3.5" style="fill:var(--card)"/>`;
-  return `<svg width="100%" style="max-width:360px" viewBox="-28 0 416 186" role="img" aria-label="Gauge at ${pct(g)} versus the 200-day average, ${ZONES[cur].name}" font-family="Roboto Serif,Georgia,serif">${s}</svg>`;
+  const LO=-30,HI=30,cx=190,cy=150,R=110,W=16;
+  const fv=v=>(Math.max(LO,Math.min(HI,v))-LO)/(HI-LO)*100;
+  const pt=(v,r)=>{const a=(210-2.4*v)*Math.PI/180;return [(cx+r*Math.cos(a)).toFixed(1),(cy-r*Math.sin(a)).toFixed(1)]};
+  const arc=(x,y)=>{const p=pt(x,R),q=pt(y,R);return `M${p[0]} ${p[1]} A${R} ${R} 0 ${y-x>75?1:0} 1 ${q[0]} ${q[1]}`};
+  const b=[-30,-20,-7,7,20,30].map(fv), cols=zcols(), cur=zoneOf(g);
+  let s=`<path d="${arc(b[0],b[1])}" fill="none" stroke="${cols[0]}" stroke-width="${W}" stroke-linecap="round"/>`+
+        `<path d="${arc(b[4],b[5])}" fill="none" stroke="${cols[4]}" stroke-width="${W}" stroke-linecap="round"/>`;
+  for(let i=1;i<4;i++) s+=`<path d="${arc(b[i],b[i+1])}" fill="none" stroke="${cols[i]}" stroke-width="${W}"/>`;
+  [["−20",-20],["−7",-7],["+7",7],["+20",20]].forEach(([t,v])=>{const f=fv(v),[x,y]=pt(f,R+22),anc=f<40?"end":f>60?"start":"middle";
+    s+=`<text x="${x}" y="${(+y+4).toFixed(1)}" text-anchor="${anc}" font-size="12" font-weight="500" style="fill:var(--t3)">${t}</text>`});
+  [["−30",0],["+30",100]].forEach(([t,f])=>{const [x]=pt(f,R);s+=`<text x="${x}" y="226" text-anchor="middle" font-size="12" font-weight="500" style="fill:var(--t3)">${t}</text>`});
+  const nd=pt(fv(g),72), vc=g<0?"var(--red)":g>0?"var(--green)":"var(--t1)";
+  s+=`<line x1="${cx}" y1="${cy}" x2="${nd[0]}" y2="${nd[1]}" style="stroke:var(--t1)" stroke-width="4" stroke-linecap="round"/>`+
+     `<circle cx="${cx}" cy="${cy}" r="7" style="fill:var(--t1)"/><circle cx="${cx}" cy="${cy}" r="2.5" style="fill:var(--card)"/>`+
+     `<text x="${cx}" y="196" text-anchor="middle" dominant-baseline="central" font-size="40" font-weight="700" letter-spacing="-.5" style="fill:${vc}">${pct(g)}</text>`;
+  return `<svg class="tgs" viewBox="0 0 380 232" role="img" aria-label="Gauge at ${pct(g)} versus the 200-day average, ${ZONES[cur].name}" font-family="Roboto Serif,Georgia,serif">${s}</svg>`;
+}
+function gaugeMeta(g){
+  const z=zoneOf(g),c=zcols(),t=ztext();
+  return `<div class="pill" style="background:${c[z]}2E;color:${t[z]}">${ZONES[z].name} · ${ZRANGE[z]}</div>`+
+    `<div class="lg">${ZONES.map((q,i)=>`<span${i===z?' class="on"':""}><i style="color:${c[i]}">●</i> ${q.name}</span>`).join("")}</div>`;
 }
 
 /* ---------- maths ---------- */
@@ -216,8 +217,7 @@ function render(){
     let txt=ZONES[z].txt; if(st>=1) txt+=" Crash manual: "+STAGES[st].name+" — "+STAGES[st].txt.replace("the reserve",J.reserve?"the "+money(J.reserve)+" reserve":"the reserve");
     H+=`<section class="card hero">
       <p class="k">VS YOUR 200-DAY AVERAGE</p>${gaugeSVG(g)}
-      <p class="big num ${cls(g)}">${pct(g)}</p>
-      <div class="status"><span class="dot" style="background:${ZONES[z].c}"></span><b>${ZONES[z].name}</b></div>
+      ${gaugeMeta(g)}
       <p class="desc">${txt}</p>
       <div class="tiles">
         <div class="tile"><p class="a">From your peak</p><p class="b num ${cls(d)}">${pct(d)}</p><p class="c">${STAGES[st].name}${isFinite(nxt)?" · "+Math.abs(nxt-d).toFixed(1)+"% more to "+STAGES[st+1].name:""}</p></div>
@@ -276,7 +276,7 @@ function render(){
     H=H.includes("%%TODAY%%")?H.replace("%%TODAY%%",TODAY):H.replace('<p class="sec">Checks</p>',TODAY+'<p class="sec">Checks</p>');
   }
 
-  H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Risk &amp; Balance v1.4 · Dec 2, 2026<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
+  H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Risk &amp; Balance v1.5 · Dec 3, 2026<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
   $("app").innerHTML=H;
   const zt=$("ztog"); if(zt) zt.onclick=()=>{ZOPEN=!ZOPEN;LS.set("rb.zones",ZOPEN?"1":"0");zt.setAttribute("aria-expanded",String(ZOPEN));$("zcard").hidden=!ZOPEN;};
 }
