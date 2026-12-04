@@ -90,6 +90,18 @@ html.emb,html.emb body{background:transparent}
 html.emb,html.emb body{overflow-x:hidden;overscroll-behavior:none;touch-action:pan-y}
 html.emb body{padding:0 0 12px}
 html.emb header{padding-top:22px}
+/* inside EP Simulator: same font sizes as its other tabs */
+html.emb body{font-size:13.5px}
+html.emb .sec{font-size:17px;font-weight:600;color:var(--t1);text-transform:none;letter-spacing:0}
+html.emb .row .tt,html.emb .row .v{font-size:13.5px}
+html.emb .row .st{font-size:12px}
+html.emb .desc,html.emb .callout,html.emb .msg{font-size:13.5px}
+html.emb .tile .a{font-size:13px;font-weight:500}
+html.emb .tile .b{font-size:22px;font-weight:700;letter-spacing:0}
+html.emb .tile .c{font-size:12.5px}
+html.emb .lg{font-size:11px}
+html.emb .foot{font-size:12px}
+
 html.emb #ref{display:none}
 html.emb #setup{position:absolute;top:0;left:0;right:0;bottom:auto;min-height:100%;background:rgba(0,0,0,.25);align-items:flex-start}
 html.emb .sheet{background:var(--tile);border-radius:14px;margin:8px;padding-bottom:20px}
@@ -291,7 +303,7 @@ function render(){
     H=H.includes("%%TODAY%%")?H.replace("%%TODAY%%",TODAY):H.replace('<p class="sec">Checks</p>',TODAY+'<p class="sec">Checks</p>');
   }
 
-  H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Risk &amp; Balance v1.11 · Dec 4, 2026<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
+  H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Risk &amp; Balance v1.12 · Dec 4, 2026<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
   $("app").innerHTML=H;
   const zt=$("ztog"); if(zt) zt.onclick=()=>{ZOPEN=!ZOPEN;LS.set("rb.zones",ZOPEN?"1":"0");zt.setAttribute("aria-expanded",String(ZOPEN));$("zcard").hidden=!ZOPEN;};
 }
