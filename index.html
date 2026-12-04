@@ -85,13 +85,12 @@ h1{margin:2px 0 0;font-family:inherit;font-size:30px;font-weight:700;letter-spac
 #err{color:var(--red);font-size:14px;margin-top:10px;min-height:1em}
 .msg{margin:40px 24px;text-align:center;color:var(--t3);font-size:15px;line-height:1.5}
 .spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
-/* embedded in EP Simulator: always light, transparent page, sheet at the top */
-html.emb{--bg:transparent;--card:#fff;--t1:#1C1C1E;--t2:#3C3C43;--t3:#8E8E93;--sep:#C6C6C8;--red:#D70015;--green:#248A3D;--orange:#C93400;--blue:#007AFF;--z2:#D1D1D6;--tile:#F2F2F7;--press:#E5E5EA;--secl:#6D6D72;--tick:#C7C7CC;--input:#fff;color-scheme:light}
+/* embedded in EP Simulator: follows the phone's light/dark setting, transparent page, sheet at the top */
 html.emb,html.emb body{background:transparent}
 html.emb body{padding:0 0 12px}
 html.emb header{padding-top:16px}
 html.emb #setup{position:absolute;top:0;left:0;right:0;bottom:auto;min-height:100%;background:rgba(0,0,0,.25);align-items:flex-start}
-html.emb .sheet{background:#F2F2F7;border-radius:14px;margin:8px;padding-bottom:20px}
+html.emb .sheet{background:var(--tile);border-radius:14px;margin:8px;padding-bottom:20px}
 </style>
 </head>
 <body>
@@ -168,8 +167,8 @@ const ICON={
 
 /* ---------- gauge (Brief "시장 온도계" style: 240° arc, zone bands, thin needle, value inside) ---------- */
 const ZRANGE=["−20% or lower","−20 to −7%","−7 to +7%","+7 to +20%","+20% or more"];
-function zcols(){const dk=!EMB&&matchMedia("(prefers-color-scheme: dark)").matches;return ["#D9261C","#FF8F86",dk?"#8E8E93":"#B4B2A9","#7ED69A","#1E9E47"]}
-function ztext(){const dk=!EMB&&matchMedia("(prefers-color-scheme: dark)").matches;return dk?["#FF6961","#FF8F86","#AEAEB2","#7ED69A","#30D158"]:["#C4170F","#D4453B","#6D6D72","#1E8E40","#137A36"]}
+function zcols(){const dk=matchMedia("(prefers-color-scheme: dark)").matches;return ["#D9261C","#FF8F86",dk?"#8E8E93":"#B4B2A9","#7ED69A","#1E9E47"]}
+function ztext(){const dk=matchMedia("(prefers-color-scheme: dark)").matches;return dk?["#FF6961","#FF8F86","#AEAEB2","#7ED69A","#30D158"]:["#C4170F","#D4453B","#6D6D72","#1E8E40","#137A36"]}
 function gaugeSVG(g){
   const LO=-30,HI=30,cx=190,cy=150,R=110,W=16;
   const fv=v=>(Math.max(LO,Math.min(HI,v))-LO)/(HI-LO)*100;
@@ -290,7 +289,7 @@ function render(){
     H=H.includes("%%TODAY%%")?H.replace("%%TODAY%%",TODAY):H.replace('<p class="sec">Checks</p>',TODAY+'<p class="sec">Checks</p>');
   }
 
-  H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Risk &amp; Balance v1.7 · Dec 3, 2026<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
+  H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Risk &amp; Balance v1.8 · Dec 3, 2026<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
   $("app").innerHTML=H;
   const zt=$("ztog"); if(zt) zt.onclick=()=>{ZOPEN=!ZOPEN;LS.set("rb.zones",ZOPEN?"1":"0");zt.setAttribute("aria-expanded",String(ZOPEN));$("zcard").hidden=!ZOPEN;};
 }
