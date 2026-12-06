@@ -105,6 +105,14 @@ html.emb .foot{font-size:12px}
 html.emb #ref{display:none}
 html.emb #setup{position:absolute;top:0;left:0;right:0;bottom:auto;min-height:100%;background:rgba(0,0,0,.25);align-items:flex-start}
 html.emb .sheet{background:var(--tile);border-radius:14px;margin:8px;padding-bottom:20px}
+/* US market hours line, shown only inside EP Simulator (same as its other tabs) */
+.mkt{display:none}
+html.emb .mkt{font-size:13.5px;color:var(--t3);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px;min-height:20px}
+.mkt b{color:var(--t1);font-weight:600;font-variant-numeric:tabular-nums}
+.mkt .pd{position:relative;width:10px;height:10px;margin:0 5px 0 6px;flex:none}.mkt .pd i{position:absolute;inset:0;border-radius:50%}
+.mkt .pd.up i:first-child{background:#00C805}.mkt .pd.dn i:first-child{background:#FF3B30}
+.mkt .pd i:last-child{animation:mring 1.8s ease-out infinite}.mkt .pd.up i:last-child{background:rgba(0,200,5,.5)}.mkt .pd.dn i:last-child{background:rgba(255,59,48,.45);animation-duration:3s}
+@keyframes mring{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.3);opacity:0}}
 </style>
 </head>
 <body>
@@ -113,6 +121,7 @@ html.emb .sheet{background:var(--tile);border-radius:14px;margin:8px;padding-bot
   <div class="bar"><button class="ib" id="eye" aria-label="Hide amounts"><svg class="ln" id="eyeic" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
   <button class="ib" id="ref" aria-label="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.93 8A8 8 0 1 1 12 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><path d="M11.2 0.9L15.6 4L11.2 7.1Z" fill="currentColor"></path></svg></button>
   <button class="ib" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button></div>
+  <div id="mkt" class="mkt"></div>
   <p class="k" id="kicker">PORTFOLIO SAFETY CHECK</p>
   <h1>Risk &amp; Balance</h1>
 </header>
@@ -355,6 +364,28 @@ setEye();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(J)safeRender()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&J)refresh(false)});
 refresh(false);
+</script>
+<script>/* US market hours (same as EP Simulator) */
+(function(){
+const HOL={'2026-01-01':'New Year’s Day','2026-01-19':'MLK Day','2026-02-16':'Presidents’ Day','2026-04-03':'Good Friday','2026-05-25':'Memorial Day','2026-06-19':'Juneteenth','2026-07-03':'Independence Day','2026-09-07':'Labor Day','2026-11-26':'Thanksgiving','2026-12-25':'Christmas',
+'2027-01-01':'New Year’s Day','2027-01-18':'MLK Day','2027-02-15':'Presidents’ Day','2027-03-26':'Good Friday','2027-05-31':'Memorial Day','2027-06-18':'Juneteenth','2027-07-05':'Independence Day','2027-09-06':'Labor Day','2027-11-25':'Thanksgiving','2027-12-24':'Christmas'};
+const EARLY={'2026-11-27':1,'2026-12-24':1,'2027-11-26':1};
+const fmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',weekday:'short'});
+function et(t){const o={};fmt.formatToParts(new Date(t)).forEach(p=>o[p.type]=p.value);return{y:+o.year,m:+o.month,d:+o.day,h:+o.hour,mi:+o.minute,wd:o.weekday};}
+function key(y,m,d){return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
+function at(y,m,d,h,mi){for(const off of [4,5]){const t=Date.UTC(y,m-1,d,h+off,mi);const p=et(t);if(p.h===h&&p.d===d)return t;}return Date.UTC(y,m-1,d,h+5,mi);}
+function trading(y,m,d){const wd=new Date(Date.UTC(y,m-1,d)).getUTCDay();return wd>0&&wd<6&&!HOL[key(y,m,d)];}
+function dur(ms){let s=Math.max(0,Math.floor(ms/1000));const dd=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600),mi=Math.floor(s%3600/60),se=s%60;return (dd?dd+'d ':'')+h+':'+String(mi).padStart(2,'0')+':'+String(se).padStart(2,'0');}
+const lt=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const ld=t=>new Date(t).toLocaleDateString('en-US',{weekday:'short'});
+function tick(){const el=document.getElementById('mkt');if(!el)return;const now=Date.now(),p=et(now),k=key(p.y,p.m,p.d);
+ const tr=trading(p.y,p.m,p.d),op=at(p.y,p.m,p.d,9,30),cl=at(p.y,p.m,p.d,EARLY[k]?13:16,0);
+ if(tr&&now>=op&&now<cl){put(el,'up','US market open'+(EARLY[k]?' · early close today':'')+' · closes in <b>'+dur(cl-now)+'</b>');return;}
+ let nx;if(tr&&now<op)nx=op;else{let t=Date.UTC(p.y,p.m-1,p.d,12);for(let i=0;i<10;i++){t+=86400000;const q=new Date(t);const y=q.getUTCFullYear(),m=q.getUTCMonth()+1,d=q.getUTCDate();if(trading(y,m,d)){nx=at(y,m,d,9,30);break;}}}
+ const why=HOL[k]?' for '+HOL[k]:'';const same=new Date(nx).toDateString()===new Date(now).toDateString();
+ put(el,'dn','US market closed'+why+' · opens '+(same?'':ld(nx)+' ')+lt(nx)+', in <b>'+dur(nx-now)+'</b>');}
+function put(el,st,txt){if(el._st!==st){el.innerHTML='<span class="pd '+st+'"><i></i><i></i></span><span class="mt"></span>';el._st=st;el._mt=el.querySelector('.mt');}if(el._mt.innerHTML!==txt)el._mt.innerHTML=txt;}
+window.mktTick=tick;tick();setInterval(tick,1000);})();
 </script>
 </body>
 </html>
