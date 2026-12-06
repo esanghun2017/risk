@@ -122,7 +122,6 @@ html.emb .mkt{font-size:13.5px;color:var(--t3);display:flex;align-items:center;g
   <button class="ib" id="ref" aria-label="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.93 8A8 8 0 1 1 12 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><path d="M11.2 0.9L15.6 4L11.2 7.1Z" fill="currentColor"></path></svg></button>
   <button class="ib" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button></div>
   <div id="mkt" class="mkt"></div>
-  <p class="k" id="kicker">PORTFOLIO SAFETY CHECK</p>
   <h1>Risk &amp; Balance</h1>
 </header>
 <main id="app"><p class="msg">Loading…</p></main>
@@ -244,7 +243,7 @@ function render(){
   const now=new Date();
   const gold=net.gold||0, goldW=N?gold/N*100:0;
   const S=series(J,T);
-  $("kicker").textContent="PORTFOLIO SAFETY CHECK · "+now.toLocaleDateString("en-US",{month:"short",day:"numeric"}).toUpperCase();
+  
   let H="";
 
   /* hero */
