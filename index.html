@@ -157,10 +157,12 @@ html.emb .mkt{font-size:13.5px;color:var(--t3);display:flex;align-items:center;g
 const CORE=["AMZN","CNQ","CNR","COST","ENB","GOOGL","JNJ","JPM","LIN","LLY","MSFT","NVDA","RY","V"];
 const AI4=["NVDA","MSFT","GOOGL","AMZN"];
 const METALS=new Set(["WPM","AEM","FNV","PHYS"]);
-const CRYPTO=new Set(["FBTC"]);
-const SIDE=["WPM","AEM","TRI","FBTC","TSLA","ATRL"];  /* Dec 1, 2026 plan: all 20 tickers are one portfolio; these six are capped at 3% each */
+const CRYPTO=new Set([]);
+const SIDE=["WPM","AEM","TRI","TSLA","ATRL"];  /* Dec 9, 2026 plan: all 19 tickers are one portfolio; these five are capped at 3% each, except TRI at 4% */
+const SIDE_CAP={TRI:4};
+const sideCap=t=>SIDE_CAP[t]||RULE.side;
 const GOLDMINERS=["WPM","AEM"];
-const CA=new Set(["AEM","ATRL","CNQ","CNR","ENB","FBTC","RY","TRI","WPM","TD","BMO","BNS","CM","SU","CP","SHOP","BN","MFC","T","BCE","ATD","L","WCN","CSU","TOU","FNV","PHYS","CCO","NA","POW","SLF","IFC","FTS","EMA","H","AQN","GIB.A","DOL","MRU","CTC.A","QSR","NTR","TRP","PPL","IMO","CVE","XEQT","VFV","XIU","ZSP"]);
+const CA=new Set(["AEM","ATRL","CNQ","CNR","ENB","RY","TRI","WPM","TD","BMO","BNS","CM","SU","CP","SHOP","BN","MFC","T","BCE","ATD","L","WCN","CSU","TOU","FNV","PHYS","CCO","NA","POW","SLF","IFC","FTS","EMA","H","AQN","GIB.A","DOL","MRU","CTC.A","QSR","NTR","TRP","PPL","IMO","CVE","XEQT","VFV","XIU","ZSP"]);
 const RULE={aiTarget:31,single:13,side:3,canada:30,gold:5,retireAge:62};
 const ZONES=[
  {lo:-Infinity,hi:-20,name:"Extreme fear",c:"var(--z0)",txt:"Far below normal. Do not sell. Follow your crash manual — it is measured from your peak."},
@@ -292,7 +294,7 @@ function render(){
   /* every holding counts now (Dec 1, 2026): percentages are of all 20 holdings */
   const ai=sum(rows.filter(x=>AI4.includes(x.t)),x=>x.m)/T*100;
   const top=[...rows].sort((a,b)=>b.m-a.m)[0], topW=top.m/T*100;
-  const side=rows.filter(x=>SIDE.includes(x.t)).map(x=>({t:x.t,w:x.m/T*100})).sort((a,b)=>b.w-a.w);
+  const side=rows.filter(x=>SIDE.includes(x.t)).map(x=>({t:x.t,w:x.m/T*100,c:sideCap(x.t)})).sort((a,b)=>(b.w-b.c)-(a.w-a.c));
   const caW=sum(rows.filter(x=>CA.has(x.t)&&!CRYPTO.has(x.t)),x=>x.m)/T*100;
   const gm=sum(rows.filter(x=>GOLDMINERS.includes(x.t)),x=>x.m)/T*100;
   const usd=sum(rows.filter(x=>!CA.has(x.t)),x=>x.m), usdW=usd/stocks*100;
@@ -300,12 +302,12 @@ function render(){
   const ck=(ic,t,s,v,vc,act)=>{if(act)iss.push(act);return ck0(ic,t,s,v,vc)};
   const ck0=(ic,t,s,v,vc)=>`<div class="row">${ICON[ic]}<div class="l"><p class="tt">${t}</p><p class="st">${s}</p></div><span class="v num ${vc||""}">${v}</span></div>`;
   H+=`<p class="sec">Checks</p><div class="card">`;
-  H+=ai>RULE.aiTarget+1?ck("warn","AI four together",`NVDA, MSFT, GOOGL, AMZN · ${(ai-RULE.aiTarget).toFixed(1)} pts over your ${RULE.aiTarget}% target. Send new money to the other sixteen first.`,ai.toFixed(1)+"%","warn","the AI four are over target, so send new money to the other sixteen first")
+  H+=ai>RULE.aiTarget+1?ck("warn","AI four together",`NVDA, MSFT, GOOGL, AMZN · ${(ai-RULE.aiTarget).toFixed(1)} pts over your ${RULE.aiTarget}% target. Send new money to the other fifteen first.`,ai.toFixed(1)+"%","warn","the AI four are over target, so send new money to the other fifteen first")
                        :ck("ok","AI four together",`NVDA, MSFT, GOOGL, AMZN · target ${RULE.aiTarget}% of all holdings`,ai.toFixed(1)+"%");
   H+=topW>RULE.single?ck("bad","Biggest stock",`${top.t} is over the ${RULE.single}% limit. Add to the others to dilute it.`,topW.toFixed(1)+"%","neg",top.t+" is over the "+RULE.single+"% limit, so add to the others to dilute it")
                      :ck(topW>RULE.single-1?"warn":"ok","Biggest stock",`${top.t} · limit ${RULE.single}% of all holdings`,topW.toFixed(1)+"%",topW>RULE.single-1?"warn":"");
-  if(side.length) H+=side[0].w>RULE.side?ck("warn","Side positions",`${side[0].t} is over the ${RULE.side}% limit for side stocks.`,side[0].w.toFixed(1)+"%","warn",side[0].t+" is over the side-stock limit, so stop adding to it")
-                                     :ck("ok","Side positions",`${side.map(x=>x.t).join(", ")} · largest is ${side[0].t}, limit ${RULE.side}% each`,side[0].w.toFixed(1)+"%");
+  if(side.length) H+=side[0].w>side[0].c?ck("warn","Side positions",`${side[0].t} is over its ${side[0].c}% limit for side stocks.`,side[0].w.toFixed(1)+"%","warn",side[0].t+" is over the side-stock limit, so stop adding to it")
+                                     :ck("ok","Side positions",`${side.map(x=>x.t).join(", ")} · all under their limits (${RULE.side}% each, TRI ${SIDE_CAP.TRI}%)`,Math.max(...side.map(x=>x.w)).toFixed(1)+"%");
   H+=Math.abs(caW-RULE.canada)>5?ck("warn","Canada share",`Of all holdings · aim about ${RULE.canada}%`,caW.toFixed(1)+"%","warn","Canada is "+(caW>RULE.canada?"above":"below")+" its ~"+RULE.canada+"% share, so steer new money "+(caW>RULE.canada?"to U.S.":"to Canadian")+" holdings"):ck("ok","Canada share",`Of all holdings · aim about ${RULE.canada}%`,caW.toFixed(1)+"%");
   H+=gm>RULE.gold+1?ck("warn","Gold miners",`WPM + AEM · plan ${RULE.gold}%. You already hold physical gold, so stop adding here.`,gm.toFixed(1)+"%","warn","gold miners are above plan, so stop adding to WPM and AEM")
                      :ck("ok","Gold miners",`WPM + AEM · plan about ${RULE.gold}% (you also hold physical gold)`,gm.toFixed(1)+"%");
@@ -323,7 +325,7 @@ function render(){
     H=H.includes("%%TODAY%%")?H.replace("%%TODAY%%",TODAY):H.replace('<p class="sec">Checks</p>',TODAY+'<p class="sec">Checks</p>');
   }
 
-  H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Risk &amp; Balance v1.12 · Dec 4, 2026<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
+  H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Risk &amp; Balance v1.14 · Dec 9, 2026<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
   $("app").innerHTML=H;
   const zt=$("ztog"); if(zt) zt.onclick=()=>{ZOPEN=!ZOPEN;LS.set("rb.zones",ZOPEN?"1":"0");zt.setAttribute("aria-expanded",String(ZOPEN));$("zcard").hidden=!ZOPEN;};
 }
