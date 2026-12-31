@@ -146,7 +146,8 @@ html.emb .mkt{font-size:13.5px;color:var(--t3);display:flex;align-items:center;g
     <label for="in-url">Apps Script link</label>
     <input id="in-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off" spellcheck="false">
     <label for="in-key">Access key</label>
-    <input id="in-key" type="text" placeholder="rb-…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <input id="in-key" type="text" placeholder="rb-…" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc">
+    <div class="btns" style="margin-top:10px"><button class="btn s" id="sh-key" type="button">Show key</button></div>
     <div id="err" role="alert"></div>
     <div class="btns"><button class="btn s" id="cancel" type="button">Cancel</button><button class="btn p" id="save" type="button">Connect</button></div>
   </div>
@@ -327,7 +328,7 @@ function render(){
     H=H.includes("%%TODAY%%")?H.replace("%%TODAY%%",TODAY):H.replace('<p class="sec">Checks</p>',TODAY+'<p class="sec">Checks</p>');
   }
 
-  H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Risk &amp; Balance v1.16 · Dec 29, 2026<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
+  H+=`<p class="foot">Updated ${J.asOf?new Date(J.asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} · 2027 PORTFOLIO, 2027 NET ASSETS<br>Risk &amp; Balance v1.17 · Dec 31, 2026<br>Gauge: today's shares on past prices (Yahoo Finance)${J.hist&&J.hist.missing&&J.hist.missing.length?" · missing: "+J.hist.missing.join(", "):""}</p>`;
   $("app").innerHTML=H;
   const zt=$("ztog"); if(zt) zt.onclick=()=>{ZOPEN=!ZOPEN;LS.set("rb.zones",ZOPEN?"1":"0");zt.setAttribute("aria-expanded",String(ZOPEN));$("zcard").hidden=!ZOPEN;};
 }
@@ -350,7 +351,9 @@ async function refresh(fresh){
   catch(e){if(!J)$("app").innerHTML=`<p class="msg">Couldn't load your data: ${String(e.message||e)}<br>Tap the gear to check the link and key.</p>`}
   finally{$("ref").querySelector("svg").classList.remove("spin")}
 }
-function openSetup(){$("in-url").value=LS.get("rb.url")||"";$("in-key").value=LS.get("rb.key")||"";$("err").textContent="";$("setup").classList.add("on");if(EMB){try{window.top.scrollTo(0,0)}catch(e){}}}
+function seeKey(on){$("in-key").style.webkitTextSecurity=on?"none":"disc";$("sh-key").textContent=on?"Hide key":"Show key"}
+$("sh-key").onclick=()=>seeKey($("sh-key").textContent==="Show key");
+function openSetup(){$("in-url").value=LS.get("rb.url")||"";$("in-key").value=LS.get("rb.key")||"";seeKey(false);$("err").textContent="";$("setup").classList.add("on");if(EMB){try{window.top.scrollTo(0,0)}catch(e){}}}
 $("gear").onclick=()=>{if(EMB){try{window.top.openSheetSet("rb");return}catch(e){}}openSetup()};
 $("cancel").onclick=()=>$("setup").classList.remove("on");
 $("in-url").oninput=$("in-key").oninput=()=>$("err").textContent="";
